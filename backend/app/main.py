@@ -1768,6 +1768,14 @@ if WEB_DIR.is_dir():
             raise HTTPException(404, "rewards page missing")
         return FileResponse(path, headers={"Cache-Control": "no-store"})
 
+    @app.get("/review-demo")
+    def review_demo_page():
+        # Same customer UI; memory-only demo adapter cannot authorize production APIs.
+        html = (WEB_DIR / "rewards.html").read_text(encoding="utf-8")
+        html = html.replace('<head>', '<head><script src="/static/review-demo.js"></script>', 1)
+        return HTMLResponse(html, headers={"Cache-Control": "no-store",
+            "Content-Security-Policy": "connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'self'"})
+
     @app.get("/admin/rewards")
     def rewards_admin_page():
         path = WEB_DIR / "admin-rewards.html"
